@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Slender Shop</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #000;
+            color: #aaa;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Анимация частиц */
+        #particles-js {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: -1;
+        }
+
+        /* Общие стили контейнера */
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInUp 0.8s ease forwards;
+        }
+
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Стиль заголовка */
+        .main-title {
+            text-align: center;
+            font-size: 3.5rem;
+            margin: 40px 0 60px;
+            background: linear-gradient(to right, #0a2d42, #660000);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 8px rgba(10, 45, 66, 0.6);
+        }
+
+        /* Кнопки на главной */
+        .buttons-container {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+        }
+
+        .oval-button {
+            background-color: #1a1a1a;
+            color: #bbb;
+            border: none;
+            border-radius: 50px;
+            padding: 20px 40px;
+            font-size: 1.3rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+            min-width: 200px;
+            border: 1px solid #222;
+        }
+
+        .oval-button:hover {
+            background-color: #222;
+            transform: translateY(-5px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.7);
+            border-color: #660000;
+            color: #ddd;
+        }
+
+        /* Стиль для страницы навигации */
+        .nav-rectangle {
+            background-color: #111a22;
+            border-radius: 20px;
+            padding: 30px;
+            margin: 30px auto;
+            max-width: 800px;
+            box-shadow: 0 0 20px rgba(102, 0, 0, 0.2);
+            border: 1px solid #1a2530;
+        }
+
+        .nav-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .nav-item {
+            background-color: #0c1117;
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #bbb;
+            text-decoration: none;
+            display: block;
+            border: 1px solid #1a2530;
+        }
+
+        .nav-item:hover {
+            background-color: #141c26;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+            border-color: #660000;
+            color: #ddd;
+        }
+
+        /* Стиль для страниц с контентом */
+        .content-page {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 30px;
+            background-color: rgba(12, 17, 23, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 0 25px rgba(10, 45, 66, 0.3);
+            line-height: 1.6;
+            border: 1px solid #1a2530;
+        }
+
+        .content-title {
+            color: #4a7ba6;
+            margin-bottom: 25px;
+            text-align: center;
+            font-size: 2rem;
+            border-bottom: 2px solid #660000;
+            padding-bottom: 10px;
+        }
+
+        .content-text {
+            margin-bottom: 20px;
+            color: #aaa;
+        }
+
+        .price-item {
+            background-color: rgba(26, 37, 48, 0.8);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border-left: 4px solid #660000;
+            border-top: 1px solid #1a2530;
+            border-right: 1px solid #1a2530;
+            border-bottom: 1px solid #1a2530;
+        }
+
+        .semi-transparent {
+            opacity: 0.6;
+            font-style: italic;
+            margin-top: 30px;
+            padding-top: 15px;
+            border-top: 1px dashed #4a7ba6;
+            color: #888;
+        }
+
+        .back-button {
+            background-color: #1a1a1a;
+            color: #bbb;
+            border: none;
+            border-radius: 10px;
+            padding: 12px 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: block;
+            margin: 30px auto;
+            font-size: 1.1rem;
+            border: 1px solid #222;
+        }
+
+        .back-button:hover {
+            background-color: #222;
+            transform: translateY(-3px);
+            color: #ddd;
+            border-color: #660000;
+        }
+
+        /* Стиль для страницы "soon" */
+        .soon-page {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 70vh;
+            font-size: 4rem;
+            color: #4a7ba6;
+            text-shadow: 0 0 10px rgba(74, 123, 166, 0.4);
+        }
+
+        /* Скрытие страниц */
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* Неактивная кнопка */
+        .inactive-item {
+            background-color: #0c1117;
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            color: #666;
+            text-decoration: none;
+            display: block;
+            border: 1px solid #1a2530;
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        /* Адаптивность */
+        @media (max-width: 768px) {
+            .main-title {
+                font-size: 2.5rem;
+            }
+            
+            .buttons-container {
+                flex-direction: column;
+                align-items: center;
+                gap: 20px;
+            }
+            
+            .nav-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .content-page {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Частицы на фоне -->
+    <div id="particles-js"></div>
+
+    <!-- Главная страница -->
+    <div id="main-page" class="page active">
+        <div class="container">
+            <h1 class="main-title">slender shop</h1>
+            
+            <div class="buttons-container">
+                <button class="oval-button" onclick="showPage('nav-page')">навигация</button>
+                <a href="https://t.me/sl3nd3rSHOP" target="_blank" class="oval-button">ссылка на канал</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Страница навигации -->
+    <div id="nav-page" class="page">
+        <div class="container">
+            <div class="nav-rectangle">
+                <div class="nav-grid">
+                    <a class="nav-item" onclick="showPage('contact-page')">связь со мной</a>
+                    <div class="inactive-item">второй аккаунт @n3squuikk</div>
+                    <a class="nav-item" onclick="showPage('anon-page')">мой анон</a>
+                    <a class="nav-item" onclick="showPage('reviews-page')">отзывы</a>
+                    <a class="nav-item" onclick="showPage('price-layouts-page')">прайс на расклады</a>
+                    <a class="nav-item" onclick="showPage('rules-page')">правила</a>
+                    <a class="nav-item" onclick="showPage('ref-system-page')">реф. система</a>
+                    <a class="nav-item" onclick="showPage('additional-services-page')">доп. услуги</a>
+                    <a class="nav-item" onclick="showPage('what-needed-page')">что нужно для расклада</a>
+                    <a class="nav-item" onclick="showPage('price-stars-page')">прайс на звёзды</a>
+                    <a class="nav-item" onclick="showPage('virtual-numbers-page')">виртуальные номера</a>
+                    <a class="nav-item" onclick="showPage('price-promotion-page')">прайс на накрутку</a>
+                    <a class="nav-item" onclick="showPage('price-mailing-page')">прайс на рассылку</a>
+                    <a class="nav-item" onclick="showPage('bomber-page')">бомбер</a>
+                    <a class="nav-item" onclick="showPage('earnings-schemes-page')">Схемы заработка</a>
+                </div>
+            </div>
+            
+            <button class="back-button" onclick="showPage('main-page')">Назад</button>
+        </div>
+    </div>
+
+    <!-- Страница "связь со мной" -->
+    <div id="contact-page" class="page">
+        <div class="container">
+            <div class="content-page">
+                <h2 class="content-title">Связь со мной</h2>
+                <p class="content-text">Вы можете связаться со мной по этой ссылке:</p>
+                <a href="http://t.me/sl3nder1na" target="_blank" class="nav-item" style="max-width: 300px; margin: 20px auto;">Перейти в Telegram</a>
+                <button class="back-button" onclick="showPage('nav-page')">Назад к навигации</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Страница "мой анон" -->
+    <div id="anon-page" class="page">
+        <div class="container">
+            <div class="content-page">
+                <h2 class="content-title">Мой анон</h2>
+                <p class="content-text">Перейдите по ссылке для получения информации:</p>
+                <a href="http://t.me/sssssl3nder1na_bot" target="_blank" class="nav-item" style="max-width: 300px; margin: 20px auto;">Перейти в Telegram бот</a>
+                <button class="back-button" onclick="showPage('nav-page')">Назад к навигации</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Страница "отзывы" -->
+    <div id="reviews-page" class="page">
+        <div class="container">
+            <div class="content-page">
+                <h2 class="content-title">Отзывы</h2>
+                <p class="content-text">Посмотрите отзывы о моих услугах:</p>
+                <a href="https://t.me/otzzzzzzzwww0975" target="_blank" class="nav-item" style="max-width: 300px; margin: 20px auto;">Перейти к отзывам</a>
+                <button class="back-button" onclick="showPage('nav-page')">Назад к навигации</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Страница "прайс на расклады" -->
+    <div id="price-layouts-page" class="page">
+        <div class="container">
+            <div class="content-page">
+                <h2 class="content-title">Прайс на расклады</h2>
+                
+                <button class="nav-item" onclick="showPage('no-layouts-page')" style="margin: 0 auto 30px; max-width: 400px;">на что я не делаю расклады</button>
+                
+                <div class="price-item">
+                    <p><strong>базовый расклад</strong> на любой Ваш вопрос (можно несколько вопросов, но в рамках одной темы, касающейся Вашего вопроса) — <strong>200₽</strong></p>
+                </div>
+                
+                <div class="price-item">
+                    <p><strong>рунический расклад</strong> — <strong>250₽</strong></p>
+                </div>
+                
+                <div class="price-item">
+                    <p><strong>таро + руны</strong> (Смотрю сразу и на картах, и на рунах) — <strong>450₽</strong></p>
+                </div>
+                
+                <div class="price-item">
+                    <p><strong>короткий расклад</strong> (без разницы таро или руны) — <strong>100₽</strong></p>
+                </div>
+                
+                <h3 style="color: #4a7ba6; margin: 30px 0 20px; text-align: center;">доп расклады</h3>
+                
+                <div class="price-item">
+                    <p><strong>"зеркало Слендерины"</strong><br>
+                    250₽ (на Таро) | 350₽ (на рунах)<br>
+                    вместе — 450₽</p>
+                    <p>• Прогноз важных событий в будущем;<br>
+                    • Ключевые возможности и предостережения;<br>
+                    • Советы: что начать делать сейчас и чего избегать?</p>
+                </div>
+                
+                <div class="price-item">
+                    <p><strong>"осколки"</strong> (Расклад для тех, кто расстался)<br>
+                    250₽ (на Таро) | 350₽ (на рунах)<br>
+                    вместе — 450₽</p>
+                    <p>• Какие уроки вы должны вынести из этих отношений?<br>
+                    • Какие невидимые нити еще связывают вас?<br>
+                    • Практические шаги для полного закрытия цикла.</p>
+                </div>
+                
+                <div class="price-item">
+                    <p><strong>"сокровищница Слендерины"</strong><br>
+                    250₽ (на Таро) | 350₽ (на рунах)<br>
+                    вместе — 450₽</p>
+                    <p>• Какое ваше качество может стать вашим главным козырем? (но вы им не пользуетесь)<br>
+                    • Как слабость сделать преимуществом (Например, если вы слишком мягкий человек — как это может защитить вас?)<br>
+                    • Как перестать бояться своих особенностей?</p>
+                </div>
+                
+                <div class="price-item">
+                    <p><strong>"Amor..(Любовь)"</strong><br>
+                    250₽ (на Таро) | 350₽ (на рунах)<br>
+                    вместе — 450₽</p>
+                    <p>• Ваш основной язык любви? (Как вам естественнее всего проявлять чувства)<br>
+                    • Язык любви вашего партнёра? (Какие его поступки на самом деле — знаки внимания, которые вы можете не замечать. Почему он выражает чувства именно так.)<br>
+                    • Какой способ проявления любви вы оба недооцениваете? (например, физические прикосновения или время вместе)</p>
+                </div>
+                
+                <div class="price-item">
+                    <p><strong>"ночной причал"</strong><br>
+                    250₽ (на Таро) | 350₽ (на рунах)<br>
+                    вместе — 450₽</p>
+                    <p>• Чего партнёр боится в отношениях?<br>
+                    • Что ценит по-настоящему?<br>
+                    • Ваши действия, которые его притягивают?<br>
+                    • Что его бессознательно отталкивает?<br>
+                    • Какие ожидания вы на него возлагаете?<br>
+                    • Чей образ из прошлого вы на него вешаете?</p>
+                </div>
+                
+                <div class="semi-transparent">
+                    <p><strong>нужен срочный ответ?</strong><br>
+                    За дополнительную плату 30₽ к любому раскладу</p>
+                </div>
+                
+                <button class="back-button" onclick="showPage('nav-page')">Назад к навигации</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Страница "на что я не делаю расклады" -->
+    <div id="no-layouts-page" class="page">
+        <div class="container">
+            <div class="content-page">
+                <h2 class="content-title">На что я НЕ делаю расклады:</h2>
+                
+                <div class="price-item">
+                    <p><strong>Смерть / Болезни:</strong> Предсказание сроков смерти или исходов заболеваний;</p>
+                </div>
+                
+                <div class="price-item">
+                    <p><strong>Финансовые прогнозы:</strong> Исход лотерей, криптовалют, азартных игр;</p>
+                </div>
+                
+                <div class="price-item">
+                    <p><strong>Юридические решения / Суды:</strong> Прогнозирование исхода судебных дел или юридических решений;</p>
+                </div>
+                
+                <div class="price-item">
+                    <p><strong>Ритуалы (порчи, сглазы и т.д.):</strong> Категорически не делаю диагностику, снятие, наведение;</p>
+                </div>
+                
+                <div class="price-item">
+                    <p><strong>Точные даты событий:</strong> Указание когда точно произойдет событие;</p>
+                </div>
+                
+                <div class="price-item">
+                    <p><strong>Медицинские диагнозы:</strong> Диагностика заболеваний, замена врачебной консультации/лечения;</p>
+                </div>
+                
+                <div class="price-item">
+                    <p><strong>Психическое здоровье (диагностика):</strong> Определение клинических диагнозов (депрессия, тревожность, ПТСР и т.д.) или работа с тяжелыми состояниями вместо специалиста.</p>
+                </div>
+                
+                <button class="back-button" onclick="showPage('price-layouts-page')">Назад к прайсу</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Страница "правила" -->
+    <div id="rules-page" class="page">
+        <div class="container">
+            <div class="content-page">
+                <h2 class="content-title">ПРАВИЛА</h2>
+                
+                <div class="content-text">
+                    <p><strong>Не спамьте в личных сообщениях, пожалуйста.</strong> Я отвечу всем по возможности. Я тоже человек и у меня тоже есть дела.</p>
+                    
+                    <p><strong>Взаимное уважение:</strong><br>
+                    Если в мой адрес идёт хамство или грубость - оставляю за собой право отказать в выполнении услуг если еще не оплатили.</p>
+                    
+                    <p><strong>Возврат возможен только при наличии веской причины и доказательств.</strong><br>
+                    (чек/скрин оплаты + подтверждение проблемы) Если просто передумали и услуга уже выполнена – возврат не делаю.</p>
+                    
+                    <p><strong>Ваши данные и содержание чата строго конфиденциальны.</strong><br>
+                    Все, что вы говорите, и результаты раскладов остаются только между нами.<br>
+                    Никаким третьим лицам я не передаю вашу личную информацию.<br>
+                    Ничего из чата не будет пересылаться.</p>
+                </div>
+                
+                <button class="back-button" onclick="showPage('nav-page')">Назад к навигации</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Страница "реф. система" -->
+    <div id="ref-system-page" class="page">
+        <div class="container">
+            <div class="content-page">
+                <h2 class="content-title">Реферальная система</h2>
+                
+                <div class="content-text">
+                    <p>За каждого приведенного друга вы оба получаете по 100₽ скидки.</p>
+                    
+                    <h3 style="color: #4a7ba6; margin: 20px 0 10px;">Как это работает:</h3>
+                    <p>Ваш друг пишет мне "От [ваш юз]"<br>
+                    Он получает 100₽ скидки на первую любую услугу из всех, что имеются (кроме вирт. номеров);<br>
+                    Вы получаете 100₽ скидки на любую следующую услугу.</p>
+                    
+                    <h3 style="color: #4a7ba6; margin: 20px 0 10px;">Условия:</h3>
+                    <p>1. Скидка для друга - одноразовая;<br>
+                    2. Ваша скидка действует на одну следующий услугу;<br>
+                    3. Количество приглашённых друзей не ограничено.</p>
+                </div>
+                
+                <button class="back-button" onclick="showPage('nav-page')">Назад к навигации</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Страница "доп. услуги" -->
+    <div id="additional-services-page" class="page">
+        <div class="container">
+            <div class="content-page">
+                <h2 class="content-title">ДОПОЛНИТЕЛЬНЫЕ УСЛУГИ</h2>
+                
+                <h3 style="color: #660000; margin: 20px 0 10px;">Подписка на месяц. 1200₽</h3>
+                <div class="content-text">
+                    <p><strong>Что входит?</strong><br>
+                    Неограниченное количество любых раскладов;<br>
+                    Любые вопросы; (кроме запрещённых тем)<br>
+                    Оперативные ответы в мои рабочие часы.</p>
+                    
+                    <p><strong>Ограничения:</strong><br>
+                    Ночные часы; (я тоже сплю)<br>
+                    Темы из списка "Не гадаю".</p>
+                    
+                    <p><strong>Как это работает?</strong><br>
+                    Оплачиваете подписку;<br>
+                    Задаёте вопросы, когда вам удобно;<br>
+                    Получаете ответы в моё рабочее время.</p>
+                </div>
+                
+                <h3 style="color: #660000; margin: 20px 0 10px;">Подарочный сертификат. (можно несколько)</h3>
+                <div class="content-text">
+                    <p>Базовый (200₽)<br>
+                    Руны (250₽)<br>
+                    Таро+Руны (450₽)<br>
+                    Короткий и быстрый (150₽)</p>
+                    
+                    <p><strong>Как получить:</strong><br>
+                    Пишите: «Сертификат на [расклад]»<br>
+                    Указываете получателя (можно анонимно) и оплачиваете.</p>
+                    
+                    <p><strong>Срок действия:</strong> 3 месяца</p>
+                </div>
+                
+                <h3 style="color: #660000; margin: 20px 0 10px;">Обучение Таро с нуля.</h3>
+                <div class="content-text">
+                    <p><strong>1) База — 500₽</strong><br>
+                    Разбор карт, масти;<br>
+                    3 рабочих расклада;<br>
+                    Основы толкования.</p>
+                    
+                    <p><strong>2) Полный разбор — 650₽</strong><br>
+                    Глубокий разбор всех карт, масти;<br>
+                    Лайфхаки для точных трактовок;<br>
+                    5 любых тренировочных раскладов вместе.</p>
+                    
+                    <p><strong>Мое кураторство + 300₽ (индивидуально):</strong><br>
+                    Проверка Ваших раскладов;<br>
+                    Разбор ошибок;<br>
+                    Упор на практику.</p>
+                </div>
+                
+                <button class="back-button" onclick="showPage('nav-page')">Назад к навигации</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Страница "что нужно для расклада" -->
+    <div id="what-needed-page" class="page">
+        <div class="container">
+            <div class="content-page">
+                <h2 class="content-title">Что нужно для расклада?</h2>
+                
+                <div class="content-text">
+                    <p><strong>Ваш вопрос или конкретный расклад.</strong></p>
+                    <p>Не знаете как сформулировать вопрос? Просто опишите обстоятельства - вместе найдём лучший вариант.</p>
+                    
+                    <h3 style="color: #4a7ba6; margin: 20px 0 10px;">Основные данные:</h3>
+                    <p>Имя;<br>
+                    Примерный возраст (точная дата рождения не нужна);<br>
+                    Чёткое фото лица (Я должна иметь представление).</p>
+                    
+                    <h3 style="color: #4a7ba6; margin: 20px 0 10px;">Если касается нескольких людей:</h3>
+                    <p>Те же данные по каждому участнику ситуации.</p>
+                    
+                    <h3 style="color: #660000; margin: 20px 0 10px;">! Обратите внимание:</h3>
+                    <p>Чем полнее информация - тем точнее будет расклад;<br>
+                    При отсутствии любой из данной информации — возможны неточности.</p>
+                </div>
+                
+                <button class="back-button" onclick="showPage('nav-page')">Назад к навигации</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Страница "прайс на звезды" -->
+    <div id="price-stars-page" class="page">
+        <div class="container">
+            <div class="content-page">
+                <h2 class="content-title">Прайс на звёзды</h2>
+                
+                <div class="content-text">
+                    <p>Доброго времени суток!<br>
+                    Вы уже знаете, что у меня можно купить расклады на Таро и Рунах.<br>
+                    Теперь здесь можно купить Telegram Stars по низким ценам.</p>
+                    
+                    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 15px; margin: 25px 0;">
+                        <div class="price-item">50 ★ — 90₽</div>
+                        <div class="price-item">100 ★ — 170₽</div>
+                        <div class="price-item">200 ★ — 335₽</div>
+                        <div class="price-item">300 ★ — 495₽</div>
+                        <div class="price-item">400 ★ — 660₽</div>
+                        <div class="price-item">500 ★ — 820₽</div>
+                        <div class="price-item">600 ★ — 985₽</div>
+                        <div class="price-item">700 ★ — 1145₽</div>
+                        <div class="price-item">800 ★ — 1310₽</div>
+                        <div class="price-item">900 ★ — 1475₽</div>
+                        <div class="price-item">1000 ★ — 1640₽</div>
+                    </div>
+                    
+                    <p class="semi-transparent">звёзды придут на ваш аккаунт от имени Telegram, а не от меня лично.</p>
+                </div>
+                
+                <button class="back-button" onclick="showPage('nav-page')">Назад к навигации</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Страница "виртуальные номера" -->
+    <div id="virtual-numbers-page" class="page">
+        <div class="container">
+            <div class="content-page">
+                <h2 class="content-title">Вирт Номера</h2>
+                
+                <div class="content-text">
+                    <p><strong>(в наличии есть только Россия)</strong></p>
+                    
+                    <p>Один номер можно зарегистрировать сразу в нескольких любых соцсетях, будь-то тг, вк, инста и прочие мессенджеры. Также номер можно зарегистрировать на другие сервисы, например Авито. (поэтому не надо каждый раз покупать новый номер);<br>
+                    Берут звонки — можно подтвердить таким образом без смс. Мне поступит пуш-звонок;<br>
+                    Доступ к номеру имею ещё 24 часа. (за это время могу помочь с любым возможными проблемами и вопросами).</p>
+                    
+                    <h3 style="color: #660000; margin: 20px 0 10px;">Обязательно:</h3>
+                    <p>Привяжите почту;<br>
+                    Поставьте облачный пароль.<br>
+                    Без этого вы потом не сможете восстановить доступ, если выйдете с аккаунта.</p>
+                    
+                    <p>Аккаунты не слетят с этих номеров.</p>
+                    
+                    <h3 style="color: #4a7ba6; margin: 20px 0 10px;">Стоимость: 200₽</h3>
+                </div>
+                
+                <button class="back-button" onclick="showPage('nav-page')">Назад к навигации</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Страница "прайс на накрутку" -->
+    <div id="price-promotion-page" class="page">
+        <div class="container">
+            <div class="content-page">
+                <h2 class="content-title">прайс на накрутку</h2>
+                
+                <div class="content-text">
+                    <p style="text-align: center; margin-bottom: 20px;"><strong>(Реальными людьми)</strong></p>
+                    
+                    <h3 style="color: #4a7ba6; margin: 20px 0 10px;">Подписчики:</h3>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 15px; margin: 15px 0;">
+                        <div class="price-item">50 — 50₽</div>
+                        <div class="price-item">100 — 100₽</div>
+                        <div class="price-item">150 — 150₽</div>
+                    </div>
+                    
+                    <h3 style="color: #4a7ba6; margin: 20px 0 10px;">Реакции:</h3>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 15px; margin: 15px 0;">
+                        <div class="price-item">15 — 50₽</div>
+                        <div class="price-item">30 — 80₽</div>
+                    </div>
+                    
+                    <h3 style="color: #4a7ba6; margin: 20px 0 10px;">Просмотры:</h3>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 15px; margin: 15px 0;">
+                        <div class="price-item">100 — 40₽</div>
+                        <div class="price-item">200 — 80₽</div>
+                    </div>
+                    
+                    <h3 style="color: #4a7ba6; margin: 20px 0 10px;">Живые комментарии:</h3>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 15px; margin: 15px 0;">
+                        <div class="price-item">15 — 50₽</div>
+                        <div class="price-item">30 — 80₽</div>
+                    </div>
+                </div>
+                
+                <button class="back-button" onclick="showPage('nav-page')">Назад к навигации</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Страница "прайс на рассылку" -->
+    <div id="price-mailing-page" class="page">
+        <div class="container">
+            <div class="content-page">
+                <h2 class="content-title">прайс на рассылку</h2>
+                
+                <div class="content-text">
+                    <p>Рассылка по 100+ пиар-чатам:</p>
+                    
+                    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 15px; margin: 20px 0;">
+                        <div class="price-item">1 час — 40₽</div>
+                        <div class="price-item">2 часа — 60₽</div>
+                        <div class="price-item">3 часа — 80₽</div>
+                        <div class="price-item">24 часа — 150₽</div>
+                    </div>
+                    
+                    <div class="price-item" style="margin: 25px 0;">
+                        <p><strong>бот для рассылки (навсегда) — 150₽</strong><br>
+                        также в бота входит:<br>
+                        Рассылка в чаты и ЛС<br>
+                        Нейрокомментирование ваших постов<br>
+                        Автоответчик для Telegram<br>
+                        Автоответчик для WhatsApp</p>
+                    </div>
+                    
+                    <p>После покупки могу помочь настроить бота.</p>
+                    
+                    <p>По любым вопросам пишите в лс, я вам все объясню.</p>
+                    
+                    <a href="https://t.me/sl3nder1na" target="_blank" class="nav-item" style="margin: 20px auto; max-width: 300px;">t.me/sl3nder1na</a>
+                </div>
+                
+                <button class="back-button" onclick="showPage('nav-page')">Назад к навигации</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Страница "бомбер" -->
+    <div id="bomber-page" class="page">
+        <div class="container">
+            <div class="content-page">
+                <h2 class="content-title">Бомбер</h2>
+                
+                <div class="content-text">
+                    <p>Хотите дать знать человеку, что он перешел границы?</p>
+                    
+                    <p><strong>Бомбер</strong> – ваш обидчик получит незабываемый опыт, а его телефон забудет, что такое покой.</p>
+                    
+                    <h3 style="color: #660000; margin: 20px 0 10px;">250₽/час.</h3>
+                    
+                    <p>Это полностью анонимно.<br>
+                    Я не несу ответственности за возможные последствия.<br>
+                    Все решения и действия – на вашей совести.</p>
+                </div>
+                
+                <button class="back-button" onclick="showPage('nav-page')">Назад к навигации</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Страница "схемы заработка" -->
+    <div id="earnings-schemes-page" class="page">
+        <div class="container">
+            <div class="content-page">
+                <h2 class="content-title">схемы заработка</h2>
+                
+                <div class="content-text">
+                    <p>Больше 100 Белых схем для изучения и заработка в интернете без вложений.</p>
+                    
+                    <h3 style="color: #660000; margin: 20px 0 10px;">200₽</h3>
+                    
+                    <p>Данный материал можно купить у меня и перепродавать или самостоятельно изучать и искать для себя что то новое.</p>
+                </div>
+                
+                <button class="back-button" onclick="showPage('nav-page')">Назад к навигации</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Страница "soon" -->
+    <div id="soon-page" class="page">
+        <div class="container">
+            <div class="soon-page">soon</div>
+            <button class="back-button" onclick="showPage('nav-page')">Назад к навигации</button>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    <script>
+        // Инициализация частиц с более темными цветами
+        particlesJS("particles-js", {
+            particles: {
+                number: { value: 70, density: { enable: true, value_area: 800 } },
+                color: { value: ["#0a2d42", "#330000", "#2a4466"] },
+                shape: { type: "circle" },
+                opacity: { value: 0.4, random: true },
+                size: { value: 2.5, random: true },
+                line_linked: {
+                    enable: true,
+                    distance: 150,
+                    color: "#0a2d42",
+                    opacity: 0.15,
+                    width: 1
+                },
+                move: {
+                    enable: true,
+                    speed: 1.8,
+                    direction: "none",
+                    random: true,
+                    straight: false,
+                    out_mode: "out",
+                    bounce: false
+                }
+            },
+            interactivity: {
+                detect_on: "canvas",
+                events: {
+                    onhover: { enable: true, mode: "repulse" },
+                    onclick: { enable: true, mode: "push" }
+                }
+            },
+            retina_detect: true
+        });
+
+        // Функция для переключения страниц с анимацией
+        function showPage(pageId) {
+            // Скрыть все страницы
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            // Показать выбранную страницу
+            document.getElementById(pageId).classList.add('active');
+            
+            // Прокрутить наверх
+            window.scrollTo(0, 0);
+        }
+
+        // Открытие внешних ссылок из навигационного меню
+        document.querySelectorAll('.nav-item[href^="http"]').forEach(link => {
+            link.addEventListener('click', function(e) {
+                if(this.getAttribute('href').includes('t.me')) {
+                    window.open(this.getAttribute('href'), '_blank');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
